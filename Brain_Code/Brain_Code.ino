@@ -1,5 +1,3 @@
-//#include <WiFi.h>
-//#include <WiFiUdp.h>
 #include "BluetoothSerial.h"
 
 // --- Safety Check for Bluetooth ---
@@ -58,7 +56,7 @@ void turnLeft() {
 
 void turnRight() {
   analogWrite(RRPWM, 0); analogWrite(RLPWM, 128);
-  analogWrite(LRPWM, 128); analogWrite(RLPWM, 0);
+  analogWrite(LRPWM, 128); analogWrite(LLPWM, 0); // Fixed RLPWM -> LLPWM
 }
 
 // Drives BTS7960 motor drivers proportionally (-255 to 255)
@@ -99,7 +97,7 @@ void processArcadeDrive(int throttle, int steering) {
   setMotorOutputs(leftPower, rightPower);
 }
 
-// --- Execute Bluetooth Discrete Commands ("X:1", "Y:1", "JOY:X,Y") ---
+// --- Execute Bluetooth Commands ---
 void executeCommand(String cmd) {
   cmd.trim();
 
@@ -146,42 +144,32 @@ void executeCommand(String cmd) {
   }
 }
 
-// --- Setup ---
 void setup() {
   Serial.begin(115200);
 
-  // Initialize Mode Switch Pin (Pull-down prevents floating pin voltage)
   pinMode(modeSwitchPin, INPUT_PULLDOWN);
 
-  // Initialize RC Pins
   pinMode(ch1Pin, INPUT);
   pinMode(ch2Pin, INPUT);
 
-  // Initialize Motor Pins & Onboard LED
   pinMode(LRPWM, OUTPUT); pinMode(LLPWM, OUTPUT);
   pinMode(RRPWM, OUTPUT); pinMode(RLPWM, OUTPUT);
   pinMode(2, OUTPUT);
 
   stopMotors();
 
-  // Initialize Bluetooth
   SerialBT.begin(bt_name);
   Serial.println("Switched RC / Bluetooth Controller Ready.");
 }
 
-// --- Main Loop ---
 void loop() {
   int modeState = digitalRead(modeSwitchPin);
 
-  // ==========================================
   // MODE A: RC RECEIVER CONTROL (Switch HIGH)
-  // ==========================================
   if (modeState == HIGH) {
-    // Read raw RC pulse duration (25ms timeout)
-    unsigned long ch1Raw = pulseIn(ch1Pin, HIGH, 25000); // Steering
-    unsigned long ch2Raw = pulseIn(ch2Pin, HIGH, 25000); // Throttle
+    unsigned long ch1Raw = pulseIn(ch1Pin, HIGH, 25000);
+    unsigned long ch2Raw = pulseIn(ch2Pin, HIGH, 25000);
 
-    // RC Fail-Safe: Stop if transmitter disconnects or signal drops
     if (ch1Raw == 0 || ch2Raw == 0) {
       stopMotors();
       digitalWrite(2, LOW);
@@ -194,12 +182,10 @@ void loop() {
     int throttle = 0;
     int steering = 0;
 
-    // Apply Throttle Deadzone & Map to [-255, 255]
     if (abs((int)ch2 - RC_CENTER) > DEADZONE) {
       throttle = map(ch2, RC_MIN, RC_MAX, -255, 255);
     }
 
-    // Apply Steering Deadzone & Map to [-255, 255]
     if (abs((int)ch1 - RC_CENTER) > DEADZONE) {
       steering = map(ch1, RC_MIN, RC_MAX, -255, 255);
     }
@@ -208,9 +194,7 @@ void loop() {
     digitalWrite(2, HIGH);
   } 
   
-  // ==========================================
   // MODE B: BLUETOOTH CONTROL (Switch LOW)
-  // ==========================================
   else {
     bool btPacketReceived = false;
 
@@ -220,7 +204,6 @@ void loop() {
       btPacketReceived = true;
     }
 
-    // BT Fail-Safe: Stop if no signal received within timeout window
     if (!btPacketReceived && (millis() - lastBtRecvTime > BT_TIMEOUT_MS)) {
       stopMotors();
       digitalWrite(2, LOW);
