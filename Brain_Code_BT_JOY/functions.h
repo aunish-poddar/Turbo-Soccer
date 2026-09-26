@@ -1,12 +1,18 @@
-void stopMotors() {
+#ifndef FUNCTIONS_H
+#define FUNCTIONS_H
+
+#include <Arduino.h>
+
+extern unsigned long lastRecvTime;
+
+inline void stopMotors() {
   analogWrite(LRPWM, 0);
   analogWrite(LLPWM, 0);
   analogWrite(RRPWM, 0);
   analogWrite(RLPWM, 0);
 }
 
-// Drives BTS7960 drivers using PWM values from -255 to 255
-void setMotorOutputs(int leftSpeed, int rightSpeed) {
+inline void setMotorOutputs(int leftSpeed, int rightSpeed) {
   leftSpeed = constrain(leftSpeed, -255, 255);
   rightSpeed = constrain(rightSpeed, -255, 255);
 
@@ -35,39 +41,34 @@ void setMotorOutputs(int leftSpeed, int rightSpeed) {
   }
 }
 
-// Convert incoming Joystick X,Y coordinates (-100 to 100) into Arcade Drive motor powers
-void processJoystickData(int joyX, int joyY) {
-  // Apply a small deadzone to prevent crawling when stick is near center
+inline void processJoystickData(int joyX, int joyY) {
   if (abs(joyX) < 5) joyX = 0;
   if (abs(joyY) < 5) joyY = 0;
 
-  // Map joystick inputs (-100 to 100) to PWM duty cycle (-255 to 255)
   int steering = map(joyX, -100, 100, -255, 255);
   int throttle = map(joyY, -100, 100, -255, 255);
 
-  // Arcade Drive Mixing
   int leftPower = throttle + steering;
   int rightPower = throttle - steering;
 
-  // Send power levels to BTS7960 drivers
   setMotorOutputs(leftPower, rightPower);
 }
 
-// Parse string formats like "JOY:-86,23"
-void parseCommand(String cmd) {
-  cmd.trim(); // Remove trailing newline (\n) or carriage return (\r)
+inline void parseCommand(String cmd) {
+  cmd.trim();
 
   if (cmd.startsWith("JOY:")) {
-    String data = cmd.substring(4); // Extract string after "JOY:" (e.g. "-86,23")
+    String data = cmd.substring(4);
     int commaIndex = data.indexOf(',');
 
     if (commaIndex != -1) {
       int joyX = data.substring(0, commaIndex).toInt();
       int joyY = data.substring(commaIndex + 1).toInt();
 
-      // Process movement and refresh connection timer
       processJoystickData(joyX, joyY);
       lastRecvTime = millis();
     }
   }
 }
+
+#endif
