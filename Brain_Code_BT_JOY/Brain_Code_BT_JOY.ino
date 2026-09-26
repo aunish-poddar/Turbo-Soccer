@@ -9,10 +9,10 @@
 BluetoothSerial SerialBT;
 
 // --- Motor Pin Definitions (BTS7960 R_PWM / L_PWM) ---
-#define LRPWM 14
-#define LLPWM 32
-#define RRPWM 27
-#define RLPWM 26
+const int LRPWM = 14;
+const int LLPWM = 32;
+const int RRPWM = 27;
+const int RLPWM = 26;
 
 // --- Safety Fail-safe Variables ---
 unsigned long lastRecvTime = 0;
