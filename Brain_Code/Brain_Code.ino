@@ -14,10 +14,10 @@
 const String bt_name = "SoccerBot_BT";
 
 // --- Motor Pin Definitions ---
-#define motorLeftFwd 14
-#define motorLeftBwd 32
-#define motorRightFwd 27
-#define motorRightBwd 26
+#define LRPWM 14
+#define LLPWM 32
+#define RRPWM 27
+#define RLPWM 26
 
 // --- UDP & Bluetooth Objects ---
 //WiFiUDP udp;
@@ -28,24 +28,24 @@ BluetoothSerial SerialBT;
 
 // --- Motor Control Functions ---
 void stopMotors() {
-  digitalWrite(motorLeftFwd, LOW); digitalWrite(motorLeftBwd, LOW);
-  digitalWrite(motorRightFwd, LOW); digitalWrite(motorRightBwd, LOW);
+  analogWrite(LRPWM, 0); analogWrite(LLPWM, 0);
+  analogWrite(RRPWM, 0); analogWrite(RLPWM, 0);
 }
 void moveForward() {
-  digitalWrite(motorLeftFwd, HIGH); digitalWrite(motorLeftBwd, LOW);
-  digitalWrite(motorRightFwd, HIGH); digitalWrite(motorRightBwd, LOW);
+  analogWrite(RRPWM, 128); analogWrite(RLPWM, 0);
+  analogWrite(LRPWM, 128); analogWrite(LLPWM, 0);
 }
 void moveBackward() {
-  digitalWrite(motorLeftFwd, LOW); digitalWrite(motorLeftBwd, HIGH);
-  digitalWrite(motorRightFwd, LOW); digitalWrite(motorRightBwd, HIGH);
+  analogWrite(RRPWM, 0); analogWrite(RLPWM, 128);
+  analogWrite(LRPWM, 0); analogWrite(LLPWM, 128);
 }
 void turnLeft() {
-  digitalWrite(motorLeftFwd, LOW); digitalWrite(motorLeftBwd, HIGH);
-  digitalWrite(motorRightFwd, HIGH); digitalWrite(motorRightBwd, LOW);
+  analogWrite(RRPWM, 128); analogWrite(RLPWM, 0);
+  analogWrite(LRPWM, 0); analogWrite(LLPWM, 128);
 }
 void turnRight() {
-  digitalWrite(motorLeftFwd, HIGH); digitalWrite(motorLeftBwd, LOW);
-  digitalWrite(motorRightFwd, LOW); digitalWrite(motorRightBwd, HIGH);
+  analogWrite(RRPWM, 0); analogWrite(RLPWM, 128);
+  analogWrite(LRPWM, 128); analogWrite(LLPWM, 0);
 }
 
 // --- Unified Command Execution ---
@@ -72,7 +72,7 @@ void executeCommand(String cmd) {
 
   else {
     stopMotors();
-    digitalWrite(2,LOW);
+    digitalWrite(2,0);
   }
 
   /*
@@ -91,8 +91,8 @@ void setup() {
   Serial.begin(115200);
 
   // Initialize motor pins
-  pinMode(motorLeftFwd, OUTPUT); pinMode(motorLeftBwd, OUTPUT);
-  pinMode(motorRightFwd, OUTPUT); pinMode(motorRightBwd, OUTPUT);
+  pinMode(LRPWM, OUTPUT); pinMode(LLPWM, OUTPUT);
+  pinMode(RRPWM, OUTPUT); pinMode(RLPWM, OUTPUT);
   pinMode(2,OUTPUT);
   stopMotors();
   /*
