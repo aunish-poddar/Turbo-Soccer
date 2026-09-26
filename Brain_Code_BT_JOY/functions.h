@@ -4,6 +4,10 @@
 #include <Arduino.h>
 
 extern unsigned long lastRecvTime;
+extern const int LRPWM;
+extern const int LLPWM;
+extern const int RRPWM;
+extern const int RLPWM;
 
 inline void stopMotors() {
   analogWrite(LRPWM, 0);
