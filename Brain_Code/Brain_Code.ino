@@ -21,130 +21,98 @@ const int DEADZONE = 40;    // Deadzone (+/- 40µs around center)
 // --- Bluetooth Name ---
 const String bt_name = "SoccerBot_BT";
 
+// --- LED for Receiving Signal ---
+const int LED_PIN = 2; // GPIO 2 for built in LED
+
 // --- Motor Pin Definitions ---
-#define LRPWM 14
-#define LLPWM 32
-#define RRPWM 27
-#define RLPWM 26
+#define LRPWM 16
+#define LLPWM 17
+#define RRPWM 25
+#define RLPWM 32
+
+#include "BTS7960.h"
 
 BluetoothSerial SerialBT;
 
 // --- Watchdog Variables ---
 unsigned long lastBtRecvTime = 0;
-const unsigned long BT_TIMEOUT_MS = 500; // Stop motors if no BT command for 500ms
+const unsigned long BT_TIMEOUT_MS = 10000; // Stop motors if no BT command for 10000ms
 
-// --- Core Motor Functions ---
-void stopMotors() {
-  analogWrite(LRPWM, 0); analogWrite(LLPWM, 0);
-  analogWrite(RRPWM, 0); analogWrite(RLPWM, 0);
-}
-
-void moveForward() {
-  analogWrite(RRPWM, 128); analogWrite(RLPWM, 0);
-  analogWrite(LRPWM, 128); analogWrite(LLPWM, 0);
-}
-
-void moveBackward() {
-  analogWrite(RRPWM, 0); analogWrite(RLPWM, 128);
-  analogWrite(LRPWM, 0); analogWrite(LLPWM, 128);
-}
-
-void turnLeft() {
-  analogWrite(RRPWM, 128); analogWrite(RLPWM, 0);
-  analogWrite(LRPWM, 0); analogWrite(LLPWM, 128);
-}
-
-void turnRight() {
-  analogWrite(RRPWM, 0); analogWrite(RLPWM, 128);
-  analogWrite(LRPWM, 128); analogWrite(LLPWM, 0); // Fixed RLPWM -> LLPWM
-}
-
-// Drives BTS7960 motor drivers proportionally (-255 to 255)
-void setMotorOutputs(int leftSpeed, int rightSpeed) {
-  leftSpeed = constrain(leftSpeed, -255, 255);
-  rightSpeed = constrain(rightSpeed, -255, 255);
-
-  // Left Motor
-  if (leftSpeed > 0) {
-    analogWrite(LRPWM, leftSpeed);
-    analogWrite(LLPWM, 0);
-  } else if (leftSpeed < 0) {
-    analogWrite(LRPWM, 0);
-    analogWrite(LLPWM, abs(leftSpeed));
-  } else {
-    analogWrite(LRPWM, 0);
-    analogWrite(LLPWM, 0);
-  }
-
-  // Right Motor
-  if (rightSpeed > 0) {
-    analogWrite(RRPWM, rightSpeed);
-    analogWrite(RLPWM, 0);
-  } else if (rightSpeed < 0) {
-    analogWrite(RRPWM, 0);
-    analogWrite(RLPWM, abs(rightSpeed));
-  } else {
-    analogWrite(RRPWM, 0);
-    analogWrite(RLPWM, 0);
-  }
-}
+// BTS7960 Motor Driver Related functions are transfered to separate header file.
 
 // Arcade Drive Mixing Helper
-void processArcadeDrive(int throttle, int steering) {
+void processArcadeDrive(int throttle, int steering)
+{
   int leftPower = throttle + steering;
   int rightPower = throttle - steering;
 
-  setMotorOutputs(leftPower, rightPower);
+  setMotorOutput(LRPWM, LLPWM, leftPower);  // Giving Power Input for Left Motor
+  setMotorOutput(RRPWM, RLPWM, rightPower); // Giving Power Input for Right Motor
 }
 
 // --- Execute Bluetooth Commands ---
-void executeCommand(String cmd) {
+void executeCommand(String cmd)
+{
   cmd.trim();
 
   // Handles Joystick Analog Format ("JOY:-86,23")
-  if (cmd.startsWith("JOY:")) {
+  if (cmd.startsWith("JOY:"))
+  {
     String data = cmd.substring(4);
     int commaIndex = data.indexOf(',');
 
-    if (commaIndex != -1) {
+    if (commaIndex != -1)
+    {
       int joyX = data.substring(0, commaIndex).toInt();
       int joyY = data.substring(commaIndex + 1).toInt();
 
-      if (abs(joyX) < 5) joyX = 0;
-      if (abs(joyY) < 5) joyY = 0;
+      if (abs(joyX) < 5)
+        joyX = 0;
+      if (abs(joyY) < 5)
+        joyY = 0;
 
       int steering = map(joyX, -100, 100, -255, 255);
-      int throttle = map(joyY, -100, 100, -255, 255);
+      int throttle = map(-joyY, -100, 100, -255, 255); // Mobile Application is giving inverted value.
 
       processArcadeDrive(throttle, steering);
-      digitalWrite(2, HIGH);
+      digitalWrite(LED_PIN, HIGH);
       lastBtRecvTime = millis();
     }
   }
   // Handles Discrete Button Formats
-  else if (cmd == "X:1") {
-    moveForward();
-    digitalWrite(2, HIGH);
+  else if (cmd == "X:1")
+  {
+    processArcadeDrive(255, 0); // Move Forward
+    digitalWrite(LED_PIN, HIGH);
     lastBtRecvTime = millis();
-  } else if (cmd == "Y:1") {
-    moveBackward();
-    digitalWrite(2, HIGH);
+  }
+  else if (cmd == "Y:1")
+  {
+    processArcadeDrive(-255, 0); // Move Backward
+    digitalWrite(LED_PIN, HIGH);
     lastBtRecvTime = millis();
-  } else if (cmd == "A:1") {
-    turnLeft();
-    digitalWrite(2, HIGH);
+  }
+  else if (cmd == "A:1")
+  {
+    processArcadeDrive(0, -255); // Turn Left
+    digitalWrite(LED_PIN, HIGH);
     lastBtRecvTime = millis();
-  } else if (cmd == "B:1") {
-    turnRight();
-    digitalWrite(2, HIGH);
+  }
+  else if (cmd == "B:1")
+  {
+    processArcadeDrive(0, 255); // Turn Right
+    digitalWrite(LED_PIN, HIGH);
     lastBtRecvTime = millis();
-  } else {
-    stopMotors();
-    digitalWrite(2, LOW);
+  }
+  else
+  {
+    processArcadeDrive(0, 0); // Stop Motors
+        digitalWrite(LED_PIN, LOW);
   }
 }
 
-void setup() {
+void setup()
+{
   Serial.begin(115200);
 
   pinMode(modeSwitchPin, INPUT_PULLDOWN);
@@ -152,27 +120,35 @@ void setup() {
   pinMode(ch1Pin, INPUT);
   pinMode(ch2Pin, INPUT);
 
-  pinMode(LRPWM, OUTPUT); pinMode(LLPWM, OUTPUT);
-  pinMode(RRPWM, OUTPUT); pinMode(RLPWM, OUTPUT);
-  pinMode(2, OUTPUT);
+  pinMode(LRPWM, OUTPUT);
+  pinMode(LLPWM, OUTPUT);
+  pinMode(RRPWM, OUTPUT);
+  pinMode(RLPWM, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
 
-  stopMotors();
+  stopMotor(LRPWM, LLPWM); // Keeping Left Motors Still
+  stopMotor(RRPWM, RLPWM); // Keeping Right Motors Still
 
   SerialBT.begin(bt_name);
-  Serial.println("Switched RC / Bluetooth Controller Ready.");
 }
 
-void loop() {
+void loop()
+{
   int modeState = digitalRead(modeSwitchPin);
 
   // MODE A: RC RECEIVER CONTROL (Switch HIGH)
-  if (modeState == HIGH) {
+  if (modeState == HIGH)
+  {
+    Serial.println("Switched to RC");
+    Serial.println("Ready");
     unsigned long ch1Raw = pulseIn(ch1Pin, HIGH, 25000);
     unsigned long ch2Raw = pulseIn(ch2Pin, HIGH, 25000);
 
-    if (ch1Raw == 0 || ch2Raw == 0) {
-      stopMotors();
-      digitalWrite(2, LOW);
+    if (ch1Raw == 0 || ch2Raw == 0)
+    {
+      stopMotor(LRPWM, LLPWM); // Stops Left Motors
+      stopMotor(RRPWM, RLPWM); // Stops Right Motors
+      digitalWrite(LED_PIN, LOW);
       return;
     }
 
@@ -182,31 +158,40 @@ void loop() {
     int throttle = 0;
     int steering = 0;
 
-    if (abs((int)ch2 - RC_CENTER) > DEADZONE) {
+    if (abs((int)ch2 - RC_CENTER) > DEADZONE)
+    {
       throttle = map(ch2, RC_MIN, RC_MAX, -255, 255);
     }
 
-    if (abs((int)ch1 - RC_CENTER) > DEADZONE) {
+    if (abs((int)ch1 - RC_CENTER) > DEADZONE)
+    {
       steering = map(ch1, RC_MIN, RC_MAX, -255, 255);
     }
 
     processArcadeDrive(throttle, steering);
-    digitalWrite(2, HIGH);
-  } 
-  
+    digitalWrite(LED_PIN, HIGH);
+  }
+
   // MODE B: BLUETOOTH CONTROL (Switch LOW)
-  else {
+  else
+  {
+    Serial.println("Switched to Bluetooth");
+    Serial.println("Ready");
     bool btPacketReceived = false;
 
-    while (SerialBT.available()) {
+    while (SerialBT.available())
+    {
       String incomingString = SerialBT.readStringUntil('\n');
       executeCommand(incomingString);
+      Serial.print(" Incoming String: ");
+      Serial.println(incomingString);
       btPacketReceived = true;
     }
 
-    if (!btPacketReceived && (millis() - lastBtRecvTime > BT_TIMEOUT_MS)) {
-      stopMotors();
-      digitalWrite(2, LOW);
+    if (!btPacketReceived && (millis() - lastBtRecvTime > BT_TIMEOUT_MS))
+    {
+      processArcadeDrive(0, 0); // Find out time sensitivity. If it's high, then change to stopMotor().
+      digitalWrite(LED_PIN, LOW);
     }
   }
 
