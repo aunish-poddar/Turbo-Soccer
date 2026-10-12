@@ -100,8 +100,10 @@ void loop() {
   // Arcade Drive Mixing Logic
   int leftPower = throttle + steering;
   int rightPower = throttle - steering;
-  Serial.print("Left PWM: " + String(leftSpeed) + "   Right PWM: " + String(rightSpeed));
-  Serial.println();
+  Serial.print("Left PWM: ");
+  Serial.print(leftPower);
+  Serial.print("   Right PWM: ");
+  Serial.println(rightPower);
 
   // Dispatch calculated PWM signals to BTS7960 drivers
   setMotorOutputs(leftPower, rightPower);
