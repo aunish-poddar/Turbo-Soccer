@@ -1,4 +1,5 @@
 #include "BluetoothSerial.h"
+#include "BTS7960.h"
 
 // --- Safety Check for Bluetooth ---
 #if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
@@ -7,6 +8,8 @@
 
 // --- Mode Switch Pin ---
 const int modeSwitchPin = 23; // HIGH = RC Receiver Mode | LOW = Bluetooth Mode
+
+// Motor Pins are defined with class motorDrive in setup().
 
 // --- RC Receiver Pins ---
 const int ch1Pin = 18; // Channel 1 (Steering / Turning)
@@ -24,15 +27,10 @@ const String bt_name = "SoccerBot_BT";
 // --- LED for Receiving Signal ---
 const int LED_PIN = 2; // GPIO 2 for built in LED
 
-// --- Motor Pin Definitions ---
-#define LRPWM 16
-#define LLPWM 17
-#define RRPWM 25
-#define RLPWM 32
-
-#include "BTS7960.h"
-
 BluetoothSerial SerialBT;
+
+motorDrive leftMotor;
+motorDrive rightMotor;
 
 // --- Watchdog Variables ---
 unsigned long lastBtRecvTime = 0;
@@ -46,8 +44,8 @@ void processArcadeDrive(int throttle, int steering)
   int leftPower = throttle + steering;
   int rightPower = throttle - steering;
 
-  setMotorOutput(LRPWM, LLPWM, leftPower);  // Giving Power Input for Left Motor
-  setMotorOutput(RRPWM, RLPWM, rightPower); // Giving Power Input for Right Motor
+  leftMotor.setMotorOutput(leftPower);   // Giving Power Input for Left Motor
+  rightMotor.setMotorOutput(rightPower); // Giving Power Input for Right Motor
 }
 
 // --- Execute Bluetooth Commands ---
@@ -107,7 +105,7 @@ void executeCommand(String cmd)
   else
   {
     processArcadeDrive(0, 0); // Stop Motors
-        digitalWrite(LED_PIN, LOW);
+    digitalWrite(LED_PIN, LOW);
   }
 }
 
@@ -120,14 +118,13 @@ void setup()
   pinMode(ch1Pin, INPUT);
   pinMode(ch2Pin, INPUT);
 
-  pinMode(LRPWM, OUTPUT);
-  pinMode(LLPWM, OUTPUT);
-  pinMode(RRPWM, OUTPUT);
-  pinMode(RLPWM, OUTPUT);
-  pinMode(LED_PIN, OUTPUT);
+  // --- Motor Pins Assignment ---
+  leftMotor.assignPIN(16,17);  // Left Motor RPWM,LPWM
+  rightMotor.assignPIN(25,32); // Right Motor RPWM,LPWM
+  
+  pinMode(LED_PIN, OUTPUT); // LED for Signal Receiving
 
-  stopMotor(LRPWM, LLPWM); // Keeping Left Motors Still
-  stopMotor(RRPWM, RLPWM); // Keeping Right Motors Still
+  processArcadeDrive(0, 0); // Stop Motors by giving throttle and steering 0.
 
   SerialBT.begin(bt_name);
 }
@@ -146,8 +143,7 @@ void loop()
 
     if (ch1Raw == 0 || ch2Raw == 0)
     {
-      stopMotor(LRPWM, LLPWM); // Stops Left Motors
-      stopMotor(RRPWM, RLPWM); // Stops Right Motors
+      processArcadeDrive(0, 0); // Stop Motors by giving throttle and steering 0.
       digitalWrite(LED_PIN, LOW);
       return;
     }
