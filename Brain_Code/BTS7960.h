@@ -22,7 +22,7 @@ class motorDrive {
   }
 
 public:
-  void assignPIN(int RPWM, int LPWM) // Assigning the pins easily with the function
+  motorDrive(int RPWM, int LPWM) // Assigning the pins easily with the function
   {
     RPWM_PIN = RPWM;
     LPWM_PIN = LPWM;
