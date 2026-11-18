@@ -61,6 +61,32 @@ public:
                    // analogWrite(LPWM, 0);
     }
   }
+  void motorTest()
+  {
+    Serial.println("Motor Forward (Half Speed)...");
+    // Motor Forward Run
+    setMotorOutput(128); // 50% duty cycle (0-255)
+    digitalWrite(INT_LED, HIGH);
+    delay(3000);
+
+    Serial.println("Motor Stop...");
+    // Motor Stop
+    setMotorOutput(0);
+    digitalWrite(INT_LED, LOW);
+    delay(1000);
+
+    Serial.println("Motor Backward (Half Speed)...");
+    // Motor Backward Run
+    setMotorOutput(-128); // 50% duty cycle (0-255)
+    digitalWrite(INT_LED, HIGH);
+    delay(3000);
+
+    Serial.println("Motor Stop...");
+    // Motor Stop
+    setMotorOutput(0);
+    digitalWrite(INT_LED, LOW);
+    delay(1000);
+  }
 };
 
 #endif
