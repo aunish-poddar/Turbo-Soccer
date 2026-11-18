@@ -2,12 +2,12 @@
 #include <IBusBM.h>
 
 // Define ESP32 pins connected to receiver channel signal outputs
-#define CH1_PIN 13  // Steering / Yaw (Right Stick X)
-#define CH2_PIN 12  // Throttle (Right Stick Y)
-#define CH3_PIN 14  // Throttle (Left Stick Y)
-#define CH4_PIN 27  // Steering (Left Stick X)
-#define CH5_PIN 25  // Switch SwA (Kicker)
-#define CH6_PIN 33  // Switch SwB (Kicker)
+//#define CH1_PIN 13  // Steering / Yaw (Right Stick X)
+//#define CH2_PIN 12  // Throttle (Right Stick Y)
+// #define CH3_PIN 14  // Throttle (Left Stick Y)
+// #define CH4_PIN 27  // Steering (Left Stick X)
+// #define CH5_PIN 25  // Switch SwA (Kicker)
+// #define CH6_PIN 33  // Switch SwB (Kicker)
 
 IBusBM IBus;
 
@@ -29,9 +29,8 @@ void setup() {
   */
   
   // Initialize Serial2 with RX on GPIO 18 and TX on GPIO 17
-  Serial2.begin(115200, SERIAL_8N1, 18, 17); 
-  
-  IBus.begin(Serial2, 1); 
+  // Serial2.begin(115200, SERIAL_8N1, 18, 17);
+  IBus.begin(Serial2, IBUSBM_NOTIMER, 18, 17);
   Serial.println("iBUS receiver initialized on GPIO 18!");
 
   Serial.println("--- Flysky FS-i6X Receiver Test ---");
