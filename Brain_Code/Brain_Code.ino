@@ -1,13 +1,18 @@
 #include "BTS7960.h"
 #include <IBusBM.h>
 
-// --- Motor Pins Assignment ---
-motorDrive leftMotor(19, 21);  // Left Motor RPWM, LPWM
-motorDrive rightMotor(16, 17); // Right Motor RPWM, LPWM
+// --- Motor Drive Object & Pins Assignment ---
+const int left_RPWM = 19;
+const int left_LPWM = 21;
+const int right_RPWM = 17;
+const int right_LPWM = 26;
+
+motorDrive leftMotor(left_RPWM, left_LPWM); // Left Motor RPWM, LPWM
+motorDrive rightMotor(right_RPWM, right_LPWM); // Right Motor RPWM, LPWM
 
 // --- i-BUS Object & Pin ---
 IBusBM IBus;
-const int IBUS_RX_PIN = 26; // Connect i-BUS signal wire from receiver here (GPIO 17 is saved for motor!)
+const int IBUS_RX_PIN = 16; // Connect i-BUS signal wire from receiver here (GPIO 17 is saved for motor!)
 
 // --- RC Calibration Constants ---
 const int RC_MIN = 1000;    // Full reverse / left (µs)
@@ -36,12 +41,14 @@ void setup()
   Serial.begin(115200);
 
   pinMode(LED_PIN, OUTPUT);
+  leftMotor.begin();  
+  rightMotor.begin(); 
 
   processArcadeDrive(0, 0);
 
   // Initialize Serial2 for i-BUS (RX on 18, TX disabled with -1)
   // Serial2.begin(115200, SERIAL_8N1, IBUS_RX_PIN, -1);
-  IBus.begin(Serial2, IBUSBM_NOTIMER, IBUS_RX_PIN, -1);
+  IBus.begin(Serial2, IBUSBM_NOTIMER, IBUS_RX_PIN, 22);
 
   Serial.println("SoccerBot Initialized with i-BUS & Bluetooth!");
 }
@@ -53,7 +60,7 @@ void loop()
   // Read channel 0 (Steering), channel 1 (Throttle) and channel 5 (Multiplier Switch) from i-BUS stream
   int ch1 = IBus.readChannel(0);        // Steering
   int ch2 = IBus.readChannel(1);        // Throttle
-  int multiplier = IBus.readChannel(6); // Multiplier
+  int multiplier = IBus.readChannel(2); // Multiplier
   multiplier = map(multiplier, RC_MIN, RC_MAX, 50, 150);
 
   // Failsafe: if signal drops or receiver powers off, values drop below 900

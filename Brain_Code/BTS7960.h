@@ -3,20 +3,24 @@
 
 #include "Arduino.h"
 
-class motorDrive {
+class motorDrive
+{
   int RPWM_PIN, LPWM_PIN;
   // --- Motor Driver Control for BTS7960 ---
-  void stopMotor() {
+  void stopMotor()
+  {
     analogWrite(RPWM_PIN, 0);
     analogWrite(LPWM_PIN, 0);
   }
 
-  void moveForward(int speed) {
-    analogWrite(RPWM_PIN, speed);
+  void moveForward(int speed)
+  {
     analogWrite(LPWM_PIN, 0);
+    analogWrite(RPWM_PIN, speed);
   }
 
-  void moveBackward(int speed) {
+  void moveBackward(int speed)
+  {
     analogWrite(RPWM_PIN, 0);
     analogWrite(LPWM_PIN, abs(speed));
   }
@@ -26,26 +30,35 @@ public:
   {
     RPWM_PIN = RPWM;
     LPWM_PIN = LPWM;
+  }
+  void begin()
+  {
     pinMode(RPWM_PIN, OUTPUT);
     pinMode(LPWM_PIN, OUTPUT);
   }
 
   // --- Drives BTS7960 motor drivers proportionally (-255 to 255) ---
-  void setMotorOutput(int SPEED) {
+  void setMotorOutput(int SPEED)
+  {
     SPEED = constrain(SPEED, -255, 255);
     // Motor Output according to speed and its sign
-    if (SPEED > 0) {
-      moveForward(SPEED);  // Using motor driver's pins
-                           // analogWrite(RPWM, leftSpeed);
-                           // analogWrite(LPWM, 0);
-    } else if (SPEED < 0) {
-      moveBackward(SPEED);  // Using motor driver's pins
-                            // analogWrite(RPWM, 0);
-                            // analogWrite(LPWM, abs(leftSpeed));
-    } else {
-      stopMotor();  // Using motor driver's pins
-                    // analogWrite(RPWM, 0);
-                    // analogWrite(LPWM, 0);
+    if (SPEED > 0)
+    {
+      moveForward(SPEED); // Using motor driver's pins
+                          // analogWrite(RPWM, leftSpeed);
+                          // analogWrite(LPWM, 0);
+    }
+    else if (SPEED < 0)
+    {
+      moveBackward(SPEED); // Using motor driver's pins
+                           // analogWrite(RPWM, 0);
+                           // analogWrite(LPWM, abs(leftSpeed));
+    }
+    else
+    {
+      stopMotor(); // Using motor driver's pins
+                   // analogWrite(RPWM, 0);
+                   // analogWrite(LPWM, 0);
     }
   }
 };
