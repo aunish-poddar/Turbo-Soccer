@@ -3,6 +3,9 @@
 
 #include "Arduino.h"
 
+// --- LED for Receiving Signal ---
+const int LED_PIN = 2;
+
 class motorDrive
 {
   int RPWM_PIN, LPWM_PIN;
@@ -66,25 +69,25 @@ public:
     Serial.println("Motor Forward (Half Speed)...");
     // Motor Forward Run
     setMotorOutput(128); // 50% duty cycle (0-255)
-    digitalWrite(INT_LED, HIGH);
+    digitalWrite(LED_PIN, HIGH);
     delay(3000);
 
     Serial.println("Motor Stop...");
     // Motor Stop
     setMotorOutput(0);
-    digitalWrite(INT_LED, LOW);
+    digitalWrite(LED_PIN, LOW);
     delay(1000);
 
     Serial.println("Motor Backward (Half Speed)...");
     // Motor Backward Run
     setMotorOutput(-128); // 50% duty cycle (0-255)
-    digitalWrite(INT_LED, HIGH);
+    digitalWrite(LED_PIN, HIGH);
     delay(3000);
 
     Serial.println("Motor Stop...");
     // Motor Stop
     setMotorOutput(0);
-    digitalWrite(INT_LED, LOW);
+    digitalWrite(LED_PIN, LOW);
     delay(1000);
   }
 };
