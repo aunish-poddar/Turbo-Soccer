@@ -202,7 +202,7 @@ All control-system grounds must share a common reference. Appropriate fusing, vo
 ---
 
 ## 6. Control Logic and Firmware
-TurboStriker uses a manually controlled differential-drive system implemented on the ESP32. The firmware receives commands from the FlySky receiver through iBUS, processes the transmitter channels, and generates PWM outputs for the motor drivers.
+TurboSoccer uses a manually controlled differential-drive system implemented on the ESP32. The firmware receives commands from the FlySky receiver through iBUS, processes the transmitter channels, and generates PWM outputs for the motor drivers.
 
 ### 6.1 iBUS Communication
 
@@ -227,7 +227,7 @@ Channel values are interpreted using the following calibration constants:
 
 ### 6.2 Differential / Arcade Drive
 
-TurboStriker uses arcade drive mixing to combine throttle and steering commands.
+TurboSoccer uses arcade drive mixing to combine throttle and steering commands.
 
 The mixing equations are:
 
@@ -325,7 +325,7 @@ This prevents continued motor operation when valid steering or throttle data is 
 
 Testing is an essential part of developing a competitive soccer robot.
 
-TurboStriker's evaluation should cover mechanical stability, drivetrain performance, radio responsiveness, and reliability under match conditions.
+TurboSoccer's evaluation should cover mechanical stability, drivetrain performance, radio responsiveness, and reliability under match conditions.
 
 ### 8.1 Testing Areas
 
@@ -348,7 +348,7 @@ The following are important areas to inspect during testing and future developme
 - **Motor Driver Heating:** High motor current and prolonged operation may increase BTS7960 temperatures.
 - **Battery Voltage Sag:** Voltage can drop under high-load acceleration and simultaneous motor operation.
 - **Wiring Strain:** Repeated turning and impacts may loosen connectors or damage wires.
-- **Chassis Flex:** Mechanical impacts may cause deformation of the aluminum structure.
+- **Chassis Flex:** Mechanical impacts may cause deformation of the stainless steel structure.
 - **Motor Synchronization:** Differences in motor speed can affect straight-line movement.
 - **Radio Interference:** Electrical noise from motors may affect receiver performance if wiring and power distribution are poorly arranged.
 
@@ -372,15 +372,18 @@ Potential improvements include:
 **Project Team:** Axiom
 
 **Robot:** TurboSoccer
-
-Electronics: Jyotirmay Arnab 
-Software: Aunish Poddar and Maisha Tahia
-
+**Credits:**
+Team Lead: Jyotirmay Arnab
+Electronics and Power System: Jyotirmay Arnab and Taohid Alam Rafi
+Firmware: Aunish Poddar and Maisha Tahia
+Documentation: Maisha Tahia
+Manufacturing: Jyotirmay Arnab and Abdur Rahman Siyam
+Logistics: Jyotirmay Arnab and Aunish Poddar
 
 ### Acknowledgements
 
 - National Aero-Genius Competition organizers for providing the competition platform.
-- Team TurboSoccer members and contributors.
+- Team Axiom's members.
 - Open-source hardware and software communities whose resources support robotics development.
 
 Competition names and event references are included for project attribution. This project is an independent team development and is not an official product of the competition organizers.
@@ -389,7 +392,7 @@ Competition names and event references are included for project attribution. Thi
 
 ## 10. Project Summary
 
-TurboStriker is an initial robotics project developed by **Team Axiom**, consisting of first-year students from **Aviation and Aerospace University, Bangladesh (AAUB)**. Built primarily for practical learning and engineering experience, the project allowed team members to apply theoretical knowledge through hands-on robotics development.
+TurboSoccer is an initial robotics project developed by **Team Axiom**, consisting of first-year students from **Aviation and Aerospace University, Bangladesh (AAUB)**. Built primarily for practical learning and engineering experience, the project allowed team members to apply theoretical knowledge through hands-on robotics development.
 
 Despite limited resources and technical constraints, TurboStriker represents the team's first step toward building their engineering journey through experimentation, collaboration, and practical achievements.
 
